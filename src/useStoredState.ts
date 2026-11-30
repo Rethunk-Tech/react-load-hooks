@@ -86,18 +86,25 @@ function subscribe(key: string, listener: () => void) {
 
 /** Writes `value` as JSON (undefined removes the key) and shows it to every useStoredState on `key`. */
 function write(key: string, value: unknown) {
+  let raw: string | undefined
   try {
     if (value === undefined) {
       localStorage.removeItem(key)
     } else {
-      localStorage.setItem(key, JSON.stringify(value))
+      raw = JSON.stringify(value)
+      localStorage.setItem(key, raw)
     }
   } catch {
     // Storage can be blocked or full; the choice then lasts while some component shows it.
   }
   const entry = entries.get(key)
-  if (entry !== undefined) {
-    publish(entry, value === undefined ? missing : { raw: JSON.stringify(value), value })
+  if (entry === undefined) {
+    return
+  }
+  if (value === undefined) {
+    publish(entry, missing)
+  } else if (raw !== undefined) {
+    publish(entry, { raw, value })
   }
 }
 

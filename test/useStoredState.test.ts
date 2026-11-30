@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
+import { act, renderHook } from '@testing-library/react'
 import fc from 'fast-check'
-import { readStored, writeStored } from '../src/useStoredState.ts'
+import { readStored, useStoredState, writeStored } from '../src/useStoredState.ts'
 
 afterEach(() => {
   localStorage.clear()
@@ -44,12 +45,20 @@ test('writeStored then readStored round-trips JSON values', () => {
   )
 })
 
-test('writeStored never throws', () => {
-  fc.assert(
-    fc.property(fc.string(), fc.anything(), (key, value) => {
-      expect(() => {
-        writeStored(key, value)
-      }).not.toThrow()
-    }),
-  )
+test('writeStored never throws, with or without a component watching the key', () => {
+  const watcher = renderHook(() => useStoredState('watched', null, (_v): _v is unknown => true))
+  try {
+    fc.assert(
+      fc.property(fc.string(), fc.anything({ withBigInt: true }), (key, value) => {
+        expect(() => {
+          writeStored(key, value)
+          act(() => {
+            writeStored('watched', value)
+          })
+        }).not.toThrow()
+      }),
+    )
+  } finally {
+    watcher.unmount()
+  }
 })
