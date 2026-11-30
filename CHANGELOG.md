@@ -6,6 +6,10 @@ Notable changes to `react-load-hooks`. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `writeStored` no longer throws for a value JSON cannot serialize (a BigInt, a cycle) while a component watches the key.
+
 ## [0.8.0] - 2026-11-27
 
 ### Added
