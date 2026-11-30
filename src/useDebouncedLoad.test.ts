@@ -1,13 +1,23 @@
-import { afterAll, expect, test } from 'bun:test'
+import { afterAll, afterEach, beforeEach, expect, jest, test } from 'bun:test'
 
 const testing = await import('@testing-library/react')
 const { useDebouncedLoad } = await import('./useDebouncedLoad.ts')
 
+beforeEach(() => {
+  jest.useFakeTimers()
+})
+afterEach(() => {
+  testing.cleanup()
+  jest.useRealTimers()
+})
 afterAll(() => {
   testing.cleanup()
 })
 
-const sleep = (ms: number) => testing.act(async () => new Promise<void>((r) => setTimeout(r, ms)))
+const sleep = (ms: number) =>
+  testing.act(async () => {
+    jest.advanceTimersByTime(ms)
+  })
 
 test('a deps change clears the previous error while the new load runs', async () => {
   const next = Promise.withResolvers<string>()
