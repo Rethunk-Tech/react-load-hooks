@@ -80,11 +80,13 @@ test('opt-in modes keep data while idle, hear each value, and replace data on fa
 function KeyProbe(props: {
   id: number | undefined
   tick: number
-  load: Load<string>
+  load: Load<string> | null
   seen: Snapshot[]
+  errorValue?: (error: unknown) => string
 }) {
   const { data, loading, error } = useLoaded(props.load, [props.id, props.tick], 'INITIAL', {
     keyOf: () => props.id,
+    errorValue: props.errorValue,
   })
   props.seen.push(settled(data, loading, error))
   return null
@@ -110,4 +112,51 @@ test('keyOf keeps data through a refresh of the same key and never shows it unde
   await waitFor(() => expect(seen.at(-1)).toEqual(settled('none', false)))
   expect(seen.every((s) => s.data === 'INITIAL' || s.data === 'none')).toBe(true)
   expect(seen[0]?.data).toBe('INITIAL')
+})
+
+test('keyOf holds errorValue under the key whose load failed', async () => {
+  const seen: Snapshot[] = []
+  const failure = new Error('one failed')
+  const failing: Load<string> = () => Promise.reject(failure)
+  const failed = () => 'FAILED'
+  const { rerender } = render(
+    <KeyProbe id={1} tick={0} load={failing} seen={seen} errorValue={failed} />,
+  )
+  await waitFor(() => expect(seen.at(-1)).toEqual(settled('FAILED', false, failure)))
+
+  seen.length = 0
+  rerender(<KeyProbe id={1} tick={1} load={failing} seen={seen} errorValue={failed} />)
+  await waitFor(() => expect(seen.at(-1)).toEqual(settled('FAILED', false, failure)))
+  expect(seen.every((s) => s.data === 'FAILED')).toBe(true)
+
+  seen.length = 0
+  rerender(
+    <KeyProbe
+      id={2}
+      tick={1}
+      load={() => Promise.resolve('two')}
+      seen={seen}
+      errorValue={failed}
+    />,
+  )
+  await waitFor(() => expect(seen.at(-1)).toEqual(settled('two', false)))
+  expect(seen[0]).toEqual(settled('INITIAL', true))
+})
+
+test('keyOf with an idle load shows initial, then loads again under the same key', async () => {
+  const seen: Snapshot[] = []
+  const { rerender } = render(
+    <KeyProbe id={1} tick={0} load={() => Promise.resolve('one')} seen={seen} />,
+  )
+  await waitFor(() => expect(seen.at(-1)).toEqual(settled('one', false)))
+
+  seen.length = 0
+  rerender(<KeyProbe id={1} tick={0} load={null} seen={seen} />)
+  expect(seen.length).toBeGreaterThan(0)
+  expect(seen.every((s) => s.data === 'INITIAL' && !s.loading && s.error === null)).toBe(true)
+
+  seen.length = 0
+  rerender(<KeyProbe id={1} tick={0} load={() => Promise.resolve('one again')} seen={seen} />)
+  await waitFor(() => expect(seen.at(-1)).toEqual(settled('one again', false)))
+  expect(seen.every((s) => s.data === 'INITIAL' || s.data === 'one again')).toBe(true)
 })
