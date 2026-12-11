@@ -76,3 +76,38 @@ test('opt-in modes keep data while idle, hear each value, and replace data on fa
   await waitFor(() => expect(seen.at(-1)).toEqual(settled('OFFLINE', false, failure)))
   expect(heard).toEqual(['data'])
 })
+
+function KeyProbe(props: {
+  id: number | undefined
+  tick: number
+  load: Load<string>
+  seen: Snapshot[]
+}) {
+  const { data, loading, error } = useLoaded(props.load, [props.id, props.tick], 'INITIAL', {
+    keyOf: () => props.id,
+  })
+  props.seen.push(settled(data, loading, error))
+  return null
+}
+
+test('keyOf keeps data through a refresh of the same key and never shows it under another', async () => {
+  const seen: Snapshot[] = []
+  const answer =
+    (text: string): Load<string> =>
+    () =>
+      Promise.resolve(text)
+  const { rerender } = render(<KeyProbe id={1} tick={0} load={answer('one')} seen={seen} />)
+  await waitFor(() => expect(seen.at(-1)).toEqual(settled('one', false)))
+
+  seen.length = 0
+  rerender(<KeyProbe id={1} tick={1} load={answer('one again')} seen={seen} />)
+  await waitFor(() => expect(seen.at(-1)).toEqual(settled('one again', false)))
+  expect(seen.every((s) => s.data !== 'INITIAL')).toBe(true)
+
+  // undefined is a key like any other, and the old answer is hidden from the first render under it.
+  seen.length = 0
+  rerender(<KeyProbe id={undefined} tick={1} load={answer('none')} seen={seen} />)
+  await waitFor(() => expect(seen.at(-1)).toEqual(settled('none', false)))
+  expect(seen.every((s) => s.data === 'INITIAL' || s.data === 'none')).toBe(true)
+  expect(seen[0]?.data).toBe('INITIAL')
+})

@@ -30,6 +30,7 @@ A worked example and the contracts: [HUMANS.md](HUMANS.md).
 ## Features
 
 - `useLoaded` and `useDebouncedLoad` fetch on dependency changes and drop superseded answers.
+- `useLoaded`'s `keyOf: () => key` keeps `data` through a refresh of the same key and never shows it under another: `useLoaded(() => fetchRepos(owner), [owner, tick], undefined, { keyOf: () => owner })`.
 - `loader` is the same logic without React, for a store or a class.
 - `useStoredState` persists UI state in `localStorage`.
 - `useSize` tracks an element's width and height before paint; `useWidth` is the width only. `useDebouncedValue` settles a fast-changing value.

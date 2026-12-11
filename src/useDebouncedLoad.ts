@@ -19,7 +19,7 @@ export function useDebouncedLoad<T>(
     keepWhenIdle = false,
     onValue,
     errorValue,
-  }: { initial: T; delayMs: number } & Omit<LoadedOptions<T>, 'keepAcrossKeys'>,
+  }: { initial: T; delayMs: number } & Omit<LoadedOptions<T>, 'keepAcrossKeys' | 'keyOf'>,
 ) {
   const [data, setData] = useState(initial)
   const [loading, setLoading] = useState(load !== null)

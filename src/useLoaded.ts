@@ -11,6 +11,11 @@ export interface LoadedOptions<T = unknown> {
   onValue?: (value: T) => void
   /** On a failed load, `data` becomes this function's answer instead of keeping the last good value. */
   errorValue?: (error: unknown) => T
+  /**
+   * The key this render asks for (any value, compared with `Object.is`). `data` stays across new deps while the key is
+   * the same, and is `initial` whenever the value held landed for another key. Presence is read on mount.
+   */
+  keyOf?: () => unknown
 }
 
 /**
@@ -18,7 +23,8 @@ export interface LoadedOptions<T = unknown> {
  * superseded or unmounted. New deps and a null load reset `data` to `initial`; a failed load keeps the last good `data`
  * and sets `error`. `reload` runs it again with the same deps and keeps the old value until the answer arrives;
  * `setData` edits the loaded value in place. The fourth argument is `onError` or `LoadedOptions`. With `keepAcrossKeys`,
- * new deps keep `data` until the new answer lands; with `keepWhenIdle`, a null load keeps it too.
+ * new deps keep `data` until the new answer lands; with `keepWhenIdle`, a null load keeps it too. With `keyOf`, new deps
+ * keep `data` only while the key is unchanged: a refresh never blanks it and another key's answer never shows.
  */
 export function useLoaded<T>(
   load: Load<T> | null,
@@ -32,17 +38,30 @@ export function useLoaded<T>(
     keepWhenIdle = false,
     onValue,
     errorValue,
+    keyOf,
   }: LoadedOptions<T> = typeof options === 'function' ? { onError: options } : (options ?? {})
   const [data, setData] = useState(() => initial)
   const [loading, setLoading] = useState(load !== null)
   const [error, setError] = useState<unknown>(null)
-  const latest = useRef({ load, initial, onError, onValue, errorValue })
-  latest.current = { load, initial, onError, onValue, errorValue }
+  const key = keyOf?.()
+  const [keyed] = useState(keyOf !== undefined)
+  const [heldKey, setHeldKey] = useState(key)
+  // Only the newest load lands, so the key the newest one started under is the key of whatever lands.
+  const runKey = useRef(key)
+  const started: Load<T> | null =
+    load &&
+    ((signal) => {
+      runKey.current = key
+      return load(signal)
+    })
+  const latest = useRef({ load: started, initial, onError, onValue, errorValue })
+  latest.current = { load: started, initial, onError, onValue, errorValue }
   const [runs] = useState(() =>
     loader<T>(
       {
         value: (value) => {
           setData(() => value)
+          setHeldKey(() => runKey.current)
           latest.current.onValue?.(value)
         },
         error: (e) => {
@@ -50,6 +69,7 @@ export function useLoaded<T>(
           const fail = latest.current.errorValue
           if (fail) {
             setData(() => fail(e))
+            setHeldKey(() => runKey.current)
           }
           latest.current.onError?.(e)
         },
@@ -61,7 +81,7 @@ export function useLoaded<T>(
         },
         reset: () => setData(() => latest.current.initial),
       },
-      { keepAcrossKeys, keepWhenIdle },
+      { keepAcrossKeys: keepAcrossKeys || keyed, keepWhenIdle },
     ),
   )
   // The reset happens in the effect, after a paint, so this render has to answer for the change itself.
@@ -70,11 +90,13 @@ export function useLoaded<T>(
   // Runs after every render and starts a load only when the caller's deps changed: an effect cannot take a
   // caller-supplied dependency list.
   useEffect(() => {
-    runs.deps(deps, load)
+    runs.deps(deps, started)
   })
   useEffect(() => () => runs.stop(), [runs])
   const reload = useCallback(() => runs.run(latest.current.load), [runs])
-  const reset = idle ? !keepWhenIdle : moved && !keepAcrossKeys
+  const reset =
+    (idle ? !keepWhenIdle : moved && !keepAcrossKeys && !keyed) ||
+    (keyed && !Object.is(heldKey, key))
   return {
     data: reset ? initial : data,
     setData,

@@ -6,6 +6,10 @@ Notable changes to `react-load-hooks`. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `useLoaded` takes `keyOf: () => key`: `data` stays across new deps while the key is unchanged (a refresh never blanks it) and is `initial` whenever the value held landed for another key, so a caller no longer wraps its answer in `{ key, value }`.
+
 ### Fixed
 
 - `writeStored` no longer throws for a value JSON cannot serialize (a BigInt, a cycle) while a component watches the key.
