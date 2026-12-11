@@ -6,6 +6,8 @@ Notable changes to `react-load-hooks`. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-10
+
 ### Added
 
 - `useLoaded` takes `keyOf: () => key`: `data` stays across new deps while the key is unchanged (a refresh never blanks it) and is `initial` whenever the value held landed for another key, so a caller no longer wraps its answer in `{ key, value }`.
