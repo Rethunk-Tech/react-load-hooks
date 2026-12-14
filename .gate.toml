@@ -1,3 +1,5 @@
+inert = ["AGENTS.md", "CHANGELOG.md", "CLAUDE.md", "CONTRIBUTING.md", "HUMANS.md", "SECURITY.md", ".github/pull_request_template.md"]
+
 # Overrides the build `gate` detects from package.json: gates run concurrently, and the pack check
 # reads the `dist` the build writes.
 [gates.build]
