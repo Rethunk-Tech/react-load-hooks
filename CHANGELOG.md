@@ -6,6 +6,10 @@ Notable changes to `react-load-hooks`. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Dependencies and CI pins updated; no API change.
+
 ## [0.9.0] - 2026-12-10
 
 ### Added
