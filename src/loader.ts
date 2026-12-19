@@ -3,7 +3,7 @@ import type { DependencyList } from 'react'
 const sameDeps = (a: DependencyList | null, b: DependencyList) =>
   a !== null && a.length === b.length && b.every((dep, i) => Object.is(dep, a[i]))
 
-export interface LoadSink<T> {
+export type LoadSink<T> = {
   value: (value: T) => void
   error: (error: unknown) => void
   loading: (on: boolean) => void

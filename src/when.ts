@@ -24,7 +24,7 @@ function intlText(run: () => string): string {
   }
 }
 
-export interface WhenOptions {
+export type WhenOptions = {
   withTime?: boolean
   now?: number
   locale?: string

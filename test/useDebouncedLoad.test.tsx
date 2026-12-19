@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { render, waitFor } from '@testing-library/react'
 import { type Load, useDebouncedLoad } from '../src/index.ts'
 
-interface Snapshot {
+type Snapshot = {
   data: string
   loading: boolean
 }

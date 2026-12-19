@@ -1,4 +1,4 @@
-interface Slot {
+type Slot = {
   settled: Promise<void>
   // The follow-up run asked for while this one runs, shared by every later asker.
   next: Promise<void> | null

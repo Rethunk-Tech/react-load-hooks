@@ -30,12 +30,12 @@ function storedRaw(key: string): string | null {
   }
 }
 
-interface Snapshot {
+type Snapshot = {
   raw: string | null
   value: unknown
 }
 
-interface Entry {
+type Entry = {
   snapshot: Snapshot
   listeners: Set<() => void>
 }

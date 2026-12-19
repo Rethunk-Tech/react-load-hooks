@@ -1,7 +1,7 @@
 import { type DependencyList, useCallback, useEffect, useRef, useState } from 'react'
 import { type Load, loader } from './loader.ts'
 
-export interface LoadedOptions<T = unknown> {
+export type LoadedOptions<T = unknown> = {
   onError?: (error: unknown) => void
   /** Keep `data` across new deps until the new answer lands. Read on mount. */
   keepAcrossKeys?: boolean
