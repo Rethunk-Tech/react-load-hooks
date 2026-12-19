@@ -6,6 +6,10 @@ Notable changes to `react-load-hooks`. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `useOnChange(trigger, fn)`: runs the latest `fn` after mount and whenever `trigger` changes, so a retrigger value needs no `biome-ignore`.
+
 ## [0.9.1] - 2026-12-15
 
 ### Changed
