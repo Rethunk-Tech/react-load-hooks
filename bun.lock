@@ -7,7 +7,7 @@
       "devDependencies": {
         "@biomejs/biome": "^2.6.11",
         "@happy-dom/global-registrator": "^21.0.4",
-        "@rethunk/canon": "^0.1.0",
+        "@rethunk/canon": "^0.2.0",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/react": "^16.3.3",
         "@types/bun": "^1.5.0",
@@ -55,7 +55,7 @@
 
     "@happy-dom/global-registrator": ["@happy-dom/global-registrator@21.0.4", "", { "dependencies": { "@types/node": ">=20.0.0", "happy-dom": "^21.0.4" } }, "sha512-Bbr0hW9hhDhBf3Jp0EyDlkCbFgbr0z2jd3BMKYOYW+fOkPM4Nx195GMXyCtRCGEgoNn6i09FabXrSkNFm2ONzg=="],
 
-    "@rethunk/canon": ["@rethunk/canon@0.1.0", "", { "bin": { "canon": "src/cli.ts" } }, "sha512-OlKq0xwrNUvFooMY/zDAS/MCt4QippTGdD3ZZrNXdSWv6IAsPrU5GM6IKYqGYd4bHGjhfBYSwu4g9kWs2OoHQA=="],
+    "@rethunk/canon": ["@rethunk/canon@0.2.0", "", { "bin": { "canon": "src/cli.ts" } }, "sha512-RrjINlUWJddxctnZ5GXxIJTTTv4UrVslAtmPtJRMgyB5PHPFpKCBefgZd00T2ijhUEpDE7S/Q0VLAi/9qZWhzQ=="],
 
     "@testing-library/dom": ["@testing-library/dom@10.4.2", "", { "dependencies": { "@babel/code-frame": "^7.10.4", "@babel/runtime": "^7.12.5", "@types/aria-query": "^5.0.1", "aria-query": "5.3.0", "dom-accessibility-api": "^0.5.9", "lz-string": "^1.5.0", "picocolors": "1.1.1", "pretty-format": "^27.0.2" } }, "sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q=="],
 
