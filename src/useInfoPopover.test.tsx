@@ -12,13 +12,14 @@ afterAll(() => {
 })
 
 function Host({ picked }: { picked: string[] }) {
-  const { anchor, bind, surface } = useInfoPopover()
+  const { anchor, touch, bind, surface } = useInfoPopover()
   return (
     <div>
       <button
         type="button"
         aria-label="row"
         data-testid="row"
+        data-touch={touch}
         onClick={() => picked.push('row')}
         {...bind}
       />
@@ -27,6 +28,7 @@ function Host({ picked }: { picked: string[] }) {
   )
 }
 
+const mouse = { pointerType: 'mouse' }
 const advance = (ms: number) => testing.act(() => jest.advanceTimersByTime(ms))
 const open = () => testing.screen.queryByTestId('pop') !== null
 
@@ -35,13 +37,13 @@ test('a mouse opens it on hover intent, the popover holds it open, and leaving o
   testing.render(<Host picked={[]} />)
   const row = testing.screen.getByTestId('row')
 
-  testing.fireEvent.mouseEnter(row)
+  testing.fireEvent.pointerEnter(row, mouse)
   advance(399)
   expect(open()).toBe(false)
   advance(1)
   expect(open()).toBe(true)
 
-  testing.fireEvent.mouseLeave(row)
+  testing.fireEvent.pointerLeave(row, mouse)
   testing.fireEvent.mouseEnter(testing.screen.getByTestId('pop'))
   advance(1000)
   expect(open()).toBe(true)
@@ -52,36 +54,60 @@ test('a mouse opens it on hover intent, the popover holds it open, and leaving o
   advance(1)
   expect(open()).toBe(false)
 
-  testing.fireEvent.mouseEnter(row)
+  testing.fireEvent.pointerEnter(row, mouse)
   advance(400)
   testing.fireEvent.keyDown(row, { key: 'Escape' })
   expect(open()).toBe(false)
 })
 
-test('on a touch screen a long press opens it and swallows the tap; a drag does not open it', () => {
-  jest.useFakeTimers()
-  const real = globalThis.matchMedia
-  globalThis.matchMedia = ((query: string) => ({
-    matches: query === '(hover: none)',
-  })) as typeof matchMedia
-  try {
-    const picked: string[] = []
-    testing.render(<Host picked={picked} />)
-    const row = testing.screen.getByTestId('row')
+for (const hoverNone of [true, false]) {
+  test(`a long press opens it and it outlives the lift and the row's blur (hover: none is ${hoverNone})`, () => {
+    jest.useFakeTimers()
+    const real = globalThis.matchMedia
+    globalThis.matchMedia = ((query: string) => ({
+      matches: hoverNone && query === '(hover: none)',
+    })) as typeof matchMedia
+    try {
+      const picked: string[] = []
+      testing.render(<Host picked={picked} />)
+      const row = testing.screen.getByTestId('row')
+      const at = (clientX: number) => ({ touches: [{ clientX, clientY: 0 }] })
 
-    testing.fireEvent.touchStart(row, { touches: [{ clientX: 0, clientY: 0 }] })
-    testing.fireEvent.touchMove(row, { touches: [{ clientX: 20, clientY: 0 }] })
-    advance(500)
-    expect(open()).toBe(false)
+      testing.fireEvent.pointerEnter(row, { pointerType: 'touch' })
+      testing.fireEvent.touchStart(row, at(0))
+      testing.fireEvent.touchMove(row, at(20))
+      advance(500)
+      expect(open()).toBe(false)
 
-    testing.fireEvent.touchStart(row, { touches: [{ clientX: 0, clientY: 0 }] })
-    advance(500)
-    expect(open()).toBe(true)
-    testing.fireEvent.click(row)
-    expect(picked).toEqual([])
-    testing.fireEvent.click(row)
-    expect(picked).toEqual(['row'])
-  } finally {
-    globalThis.matchMedia = real
-  }
+      testing.fireEvent.touchStart(row, at(0))
+      advance(500)
+      expect(open()).toBe(true)
+      expect(row.dataset.touch).toBe('true')
+      // false: the default was prevented, so no click follows
+      expect(testing.fireEvent.touchEnd(row)).toBe(false)
+      testing.fireEvent.pointerLeave(row, { pointerType: 'touch' })
+      testing.fireEvent.blur(row)
+      advance(1000)
+      expect(open()).toBe(true)
+
+      // a click with no press of its own, as from a mouse on a hybrid
+      testing.fireEvent.click(row)
+      expect(picked).toEqual(['row'])
+    } finally {
+      globalThis.matchMedia = real
+    }
+  })
+}
+
+test('the context menu is held back for a finger, not for a mouse', () => {
+  testing.render(<Host picked={[]} />)
+  const row = testing.screen.getByTestId('row')
+  const menu = (pointerType: string) =>
+    testing.fireEvent(
+      row,
+      new PointerEvent('contextmenu', { bubbles: true, cancelable: true, pointerType }),
+    )
+
+  expect(menu('touch')).toBe(false)
+  expect(menu('mouse')).toBe(true)
 })
