@@ -6,6 +6,8 @@ Notable changes to `react-load-hooks`. The format follows
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-29
+
 ### Changed
 
 - **Breaking:** `useInfoPopover().bind` always holds both the hover and the long-press handlers, with `onPointerEnter` and `onPointerLeave` in place of `onMouseEnter` and `onMouseLeave`. A caller that left `bind` off when `touch` was false to avoid a long press must now pick the hover and focus handlers from it. `touch` now changes with what last opened the popover. `surface` holds `onPointerEnter` and `onPointerLeave` in place of its mouse pair too.
