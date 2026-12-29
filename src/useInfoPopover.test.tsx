@@ -44,11 +44,11 @@ test('a mouse opens it on hover intent, the popover holds it open, and leaving o
   expect(open()).toBe(true)
 
   testing.fireEvent.pointerLeave(row, mouse)
-  testing.fireEvent.mouseEnter(testing.screen.getByTestId('pop'))
+  testing.fireEvent.pointerEnter(testing.screen.getByTestId('pop'), mouse)
   advance(1000)
   expect(open()).toBe(true)
 
-  testing.fireEvent.mouseLeave(testing.screen.getByTestId('pop'))
+  testing.fireEvent.pointerLeave(testing.screen.getByTestId('pop'), mouse)
   advance(149)
   expect(open()).toBe(true)
   advance(1)
@@ -98,6 +98,23 @@ for (const hoverNone of [true, false]) {
     }
   })
 }
+
+test('moving from the popover back to its row keeps it open', () => {
+  jest.useFakeTimers()
+  testing.render(<Host picked={[]} />)
+  const row = testing.screen.getByTestId('row')
+  testing.fireEvent.pointerEnter(row, mouse)
+  advance(400)
+  testing.fireEvent.pointerLeave(row, mouse)
+  const pop = testing.screen.getByTestId('pop')
+  testing.fireEvent.pointerEnter(pop, mouse)
+  // A browser sends every pointer event of a move before its mouse events.
+  testing.fireEvent.pointerLeave(pop, mouse)
+  testing.fireEvent.pointerEnter(row, mouse)
+  testing.fireEvent.mouseLeave(pop)
+  advance(1000)
+  expect(open()).toBe(true)
+})
 
 test('the context menu is held back for a finger, not for a mouse', () => {
   testing.render(<Host picked={[]} />)

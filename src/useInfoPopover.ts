@@ -119,8 +119,8 @@ export function useInfoPopover() {
     onKeyDown: onEscape,
   }
   const surface = {
-    onMouseEnter: clear,
-    onMouseLeave: leave,
+    onPointerEnter: clear,
+    onPointerLeave: bind.onPointerLeave,
     onFocus: clear,
     onBlur: leave,
     onKeyDown: onEscape,
